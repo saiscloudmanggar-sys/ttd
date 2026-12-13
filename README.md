@@ -1,102 +1,132 @@
-# TTD PDF V3.33
+# TTD PDF V3.36
+## Aplikasi Tanda Tangan Digital Rumah Tahfizhul Qur'an Al Imam Adz Dzahabiy
 
-Aplikasi berbasis HTML untuk menambahkan tanda tangan digital ke dokumen PDF secara offline melalui browser tanpa instalasi software tambahan.
+Aplikasi berbasis HTML dan JavaScript untuk menambahkan tanda tangan digital pada dokumen PDF melalui browser tanpa instalasi software tambahan.
 
-## Fitur
+## Fitur Utama
 
-* Membuat tanda tangan langsung di browser
-* Pilihan warna tinta:
-  * Hitam
-  * Biru Tua 1
-  * Biru Tua 2
-  * Emas
-  * Emas Tua
-  * Putih
-  * Putih Abu
-    
-* Pilihan gaya pena:
-  * Pulpen
-  * Tinta
-    
-* Crop otomatis area tanda tangan
-* Tempel tanda tangan ke PDF
-* Geser dan ubah ukuran tanda tangan
-* Multi halaman PDF
-* Login pengguna menggunakan PIN
-* Verifikasi identitas penandatangan
-* Simpan hasil PDF dengan format:
+### 1. Manajemen Akun dan Keamanan
+- Login menggunakan email dan PIN.
+- Registrasi atau pengaturan PIN baru.
+- Verifikasi email menggunakan kode OTP.
+- Pemilihan identitas penandatangan dari database.
+- Identitas penandatangan dimuat otomatis setelah login berhasil.
+
+### 2. Pembuatan Tanda Tangan
+- Membuat tanda tangan langsung melalui area kanvas browser.
+- Pilihan warna tinta:
+  - Hitam
+  - Biru Tua 1
+  - Biru Tua 2
+  - Emas
+  - Emas Tua
+  - Putih
+  - Putih Abu
+- Pilihan gaya pena:
+  - Pulpen
+  - Tinta
+- Crop otomatis area tanda tangan.
+- Menghasilkan gambar tanda tangan dalam format PNG.
+
+### 3. Pengolahan Dokumen PDF
+- Membuka dokumen PDF dari komputer.
+- Mendukung dokumen PDF multi halaman.
+- Menempelkan tanda tangan pada halaman PDF.
+- Mengatur posisi tanda tangan dengan menggeser.
+- Mengubah ukuran tanda tangan.
+- Memproses dan mengunduh hasil PDF secara otomatis.
+- Format nama file hasil:
   `nama_file_asli_ttd.pdf`
+
+### 4. Identitas Penandatangan
+Setiap dokumen yang diproses mencantumkan informasi penandatangan, meliputi:
+- Nama penandatangan.
+- Instansi.
+- Jabatan.
+- Nomor pegawai.
+- Tanggal dan waktu penandatanganan.
+
+### 5. QR Code dan Verifikasi Dokumen
+- Membuat QR Code unik untuk setiap dokumen.
+- QR Code disematkan pada dokumen PDF hasil tanda tangan.
+- Setiap dokumen memiliki ID registrasi tersendiri.
+- Data dokumen didaftarkan pada database sistem.
+- Pemindaian QR Code mengarahkan pengguna ke halaman verifikasi resmi RTQ.
+- Memeriksa status registrasi dokumen.
+- Menampilkan informasi dokumen dan identitas penandatangan.
+- Memudahkan pemeriksaan keaslian pencatatan dokumen melalui sistem verifikasi.
 
 ## Cara Penggunaan
 
-### 1. Login
+### 1. Pengaturan PIN
+- Masukkan email yang telah terdaftar.
+- Klik **Atur PIN**.
+- Minta kode OTP melalui email.
+- Masukkan kode OTP.
+- Buat dan konfirmasi PIN baru.
+- Klik **Daftarkan PIN**.
 
-Masukkan PIN dan Email yang telah terdaftar.
+### 2. Login
+- Masukkan email dan PIN.
+- Klik **Masuk**.
+- Setelah login berhasil, pilih identitas penandatangan yang tersedia.
+- Klik **Gunakan Identitas Ini**.
 
-Setelah login berhasil, identitas penandatangan akan otomatis dimuat dari database Google Sheet.
+### 3. Membuat Tanda Tangan
+- Pilih warna tinta.
+- Pilih jenis pena.
+- Buat tanda tangan pada area yang tersedia.
+- Klik **Buat PNG TTD**.
 
-### 2. Buat Tanda Tangan
+### 4. Membuka Dokumen PDF
+- Klik **Pilih File PDF**.
+- Pilih dokumen PDF yang akan ditandatangani.
 
-* Pilih warna tinta.
-* Pilih jenis pena.
-* Buat tanda tangan pada area yang tersedia.
-* Klik **Buat PNG TTD**.
+### 5. Menempelkan Tanda Tangan
+- Klik dua kali pada posisi tanda tangan yang diinginkan.
+- Geser tanda tangan untuk mengatur posisinya.
+- Tarik sudut kanan bawah untuk mengubah ukurannya.
 
-### 3. Buka PDF
+### 6. Menyimpan Dokumen
+- Klik **Simpan PDF**.
+- Tunggu hingga proses pembuatan dan registrasi dokumen selesai.
+- Dokumen PDF hasil tanda tangan akan otomatis diunduh.
+- QR Code verifikasi disertakan pada dokumen.
 
-* Klik **Pilih File PDF**.
-* Pilih dokumen PDF yang akan ditandatangani.
-
-### 4. Tempel Tanda Tangan
-
-* Klik dua kali pada posisi yang diinginkan di halaman PDF.
-* Geser untuk memindahkan tanda tangan.
-* Tarik sudut kanan bawah untuk mengubah ukuran.
-
-### 5. Simpan PDF
-
-Klik **Simpan PDF**.
-
-File hasil akan otomatis diunduh dengan nama:
-
-`nama_file_asli_ttd.pdf`
-
-## Informasi Penandatangan
-
-Setiap dokumen yang ditandatangani akan menyimpan informasi:
-
-* User ID
-* Nama
-* Instansi
-* Nomor Pegawai
-* Tanggal dan waktu penandatanganan
-
-## Verifikasi Dokumen
-
-Klik tombol **Verifikasi Penandatangan** untuk memeriksa data identitas yang tersimpan pada PDF.
+### 7. Memeriksa Dokumen
+- Buka aplikasi pemindai QR Code pada ponsel.
+- Pindai QR Code yang tercantum pada dokumen.
+- Halaman verifikasi resmi RTQ akan terbuka.
+- Periksa informasi dokumen dan identitas penandatangan yang ditampilkan.
 
 ## Teknologi yang Digunakan
 
-* HTML5
-* JavaScript
-* PDF.js
-* PDF-Lib
-* Google Apps Script
-* Google Sheets
+- HTML5
+- CSS3
+- JavaScript
+- PDF.js
+- PDF-Lib
+- Google Apps Script
+- Google Sheets
+- Google Drive
+- SHA-256 untuk pemeriksaan integritas file PDF.
 
-## Catatan
+## Catatan Penggunaan
 
-Aplikasi ini berjalan sepenuhnya di browser dan tidak memerlukan instalasi software tambahan.
-
-Disarankan menggunakan:
-
-* Google Chrome
-* Microsoft Edge
-* Safari (iPhone/iPad)
+- Pembuatan dan pengolahan tanda tangan PDF dilakukan melalui browser.
+- Koneksi internet diperlukan untuk autentikasi, OTP, registrasi dokumen, penyimpanan, dan verifikasi QR Code.
+- Data identitas dan registrasi dokumen dikelola melalui sistem backend Google Apps Script dan Google Sheets.
+- Verifikasi QR Code dilakukan melalui halaman resmi Rumah Tahfizhul Qur'an Al Imam Adz Dzahabiy.
+- Disarankan menggunakan Google Chrome atau Microsoft Edge.
 
 ## Versi
 
-TTD PDF V3.31
+**TTD PDF V3.36**
 
-## Bug removal
-Load PDF bisa berkali dari file yang sama
+## Pembaruan V3.36
+- Pemisahan file HTML, CSS, dan JavaScript.
+- Peningkatan proses penyimpanan dokumen.
+- Penambahan registrasi dokumen dan QR Code verifikasi.
+- Integrasi pemeriksaan hash SHA-256.
+- Penambahan notifikasi proses pembuatan dokumen.
+- Perbaikan pemuatan PDF berulang dari file yang sama.
