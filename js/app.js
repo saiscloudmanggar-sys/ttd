@@ -1606,31 +1606,24 @@ async function savePDF(){
                     size: 6,
                     color: textColor
                 });
-
-                page.drawText(`ID: ${signerUserID}`, {
+                
+                page.drawText(`Jabatan : ${signerJabatan}`, {
                     x: infoX,
                     y: infoY - titleGap - (lineGap * 2),
                     size: 6,
                     color: textColor
                 });
-
-                page.drawText(`Jabatan : ${signerJabatan}`, {
+                
+                page.drawText(`No. Pegawai : ${NoPeg}`, {
                     x: infoX,
                     y: infoY - titleGap - (lineGap * 3),
                     size: 6,
                     color: textColor
                 });
-
-                page.drawText(`No.Pegawai : ${NoPeg}`, {
-                    x: infoX,
-                    y: infoY - titleGap - (lineGap * 4),
-                    size: 6,
-                    color: textColor
-                });
-
+                
                 page.drawText(`Tanggal : ${signDate}`, {
                     x: infoX,
-                    y: infoY - titleGap - (lineGap * 5),
+                    y: infoY - titleGap - (lineGap * 4),
                     size: 6,
                     color: textColor
                 });
