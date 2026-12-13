@@ -188,7 +188,8 @@ pin2.trim()
 );
 
 const url =
-"https://script.google.com/macros/s/AKfycbwm4Qf-c5UIoOrEykFJEfYIFdrEXZEcVfgsZLdnhOTXFLaK87YSw_8FR4mxILR7ZTRdzQ/exec"+
+//"https://script.google.com/macros/s/AKfycbwm4Qf-c5UIoOrEykFJEfYIFdrEXZEcVfgsZLdnhOTXFLaK87YSw_8FR4mxILR7ZTRdzQ/exec"+
+"https://script.google.com/macros/s/AKfycbxCRMDsIEMI2h4LVe-8F1Nb1NJaGZTIakiPpUKHxovcCz4B6mQWMpbKN_wkEEZFF5Ef-Q/exec"+    
 "?action=register"+
 "&email="+encodeURIComponent(email)+
 "&otp="+encodeURIComponent(otp)+
@@ -264,7 +265,7 @@ document.getElementById("btnOTP");
 btn.disabled=true;
 
 const url =
-"https://script.google.com/macros/s/AKfycbwm4Qf-c5UIoOrEykFJEfYIFdrEXZEcVfgsZLdnhOTXFLaK87YSw_8FR4mxILR7ZTRdzQ/exec"
+"https://script.google.com/macros/s/AKfycbxCRMDsIEMI2h4LVe-8F1Nb1NJaGZTIakiPpUKHxovcCz4B6mQWMpbKN_wkEEZFF5Ef-Q/exec"
 +
 "?action=sendotp"
 +
@@ -856,7 +857,7 @@ loginEmail = email.toLowerCase().trim();
 loginPinHash = pinHash;
 
 const url =
-"https://script.google.com/macros/s/AKfycbwm4Qf-c5UIoOrEykFJEfYIFdrEXZEcVfgsZLdnhOTXFLaK87YSw_8FR4mxILR7ZTRdzQ/exec" +
+"https://script.google.com/macros/s/AKfycbxCRMDsIEMI2h4LVe-8F1Nb1NJaGZTIakiPpUKHxovcCz4B6mQWMpbKN_wkEEZFF5Ef-Q/exec" +
 "?email=" + encodeURIComponent(email) +
 "&pin=" + encodeURIComponent(pinHash);
 
