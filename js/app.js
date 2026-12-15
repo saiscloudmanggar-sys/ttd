@@ -41,6 +41,16 @@ let otpRemain = 0;   //OTP
 let loginEmail = "";
 let loginPinHash = "";
 
+//====================================
+// SESSION TIMEOUT
+//====================================
+
+const SESSION_TIMEOUT = 5 * 60 * 1000; // 5 menit
+
+let sessionLastActivity = 0;
+let sessionTimer = null;
+
+
 //--------------
 // SHOW REGISTER
 //--------------
@@ -178,8 +188,6 @@ email.toLowerCase().trim() +
 pin.trim()
 );
 
-console.log("PIN HASH:", pinHash);
-
 const pin2Hash =
 await generateHash(
 email.toLowerCase().trim() +
@@ -188,8 +196,7 @@ pin2.trim()
 );
 
 const url =
-//"https://script.google.com/macros/s/AKfycbwm4Qf-c5UIoOrEykFJEfYIFdrEXZEcVfgsZLdnhOTXFLaK87YSw_8FR4mxILR7ZTRdzQ/exec"+
-"https://script.google.com/macros/s/AKfycbxCRMDsIEMI2h4LVe-8F1Nb1NJaGZTIakiPpUKHxovcCz4B6mQWMpbKN_wkEEZFF5Ef-Q/exec"+    
+"https://script.google.com/macros/s/AKfycbwm4Qf-c5UIoOrEykFJEfYIFdrEXZEcVfgsZLdnhOTXFLaK87YSw_8FR4mxILR7ZTRdzQ/exec"+
 "?action=register"+
 "&email="+encodeURIComponent(email)+
 "&otp="+encodeURIComponent(otp)+
@@ -202,11 +209,7 @@ try{
 
         const response = await fetch(url);
 
-        console.log("HTTP Status:", response.status);
-
         const text = await response.text();
-
-        console.log("Response:", text);
 
         const data = JSON.parse(text);
 
@@ -250,7 +253,6 @@ async function sendOTP(){
 const email =
 document.getElementById("regEmail")
 .value.trim();
-console.log("Email:", email);
 
 if(email===""){
 
@@ -265,7 +267,7 @@ document.getElementById("btnOTP");
 btn.disabled=true;
 
 const url =
-"https://script.google.com/macros/s/AKfycbxCRMDsIEMI2h4LVe-8F1Nb1NJaGZTIakiPpUKHxovcCz4B6mQWMpbKN_wkEEZFF5Ef-Q/exec"
+"https://script.google.com/macros/s/AKfycbwm4Qf-c5UIoOrEykFJEfYIFdrEXZEcVfgsZLdnhOTXFLaK87YSw_8FR4mxILR7ZTRdzQ/exec"
 +
 "?action=sendotp"
 +
@@ -273,17 +275,11 @@ const url =
 +
 encodeURIComponent(email);
 
-console.log(url);
-
 try{
 
 const response = await fetch(url);
 
-console.log("HTTP Status:", response.status);
-
 const text = await response.text();
-
-console.log("Response:", text);
 
 const data = JSON.parse(text);
 
@@ -760,7 +756,7 @@ try{
 //====================================
 
 const K2_API_URL =
-"https://script.google.com/macros/s/AKfycbz3-EJ-bmq9J4XPH_g64qFyCGfdS4cd96-Zxps92SmfFlUe5wlcJIL8zZ6D5sdoXhJttQ/exec";
+"https://script.google.com/macros/s/AKfycbxCRMDsIEMI2h4LVe-8F1Nb1NJaGZTIakiPpUKHxovcCz4B6mQWMpbKN_wkEEZFF5Ef-Q/exec";
 
 async function K2_POST(data) {
 
@@ -857,7 +853,7 @@ loginEmail = email.toLowerCase().trim();
 loginPinHash = pinHash;
 
 const url =
-"https://script.google.com/macros/s/AKfycbxCRMDsIEMI2h4LVe-8F1Nb1NJaGZTIakiPpUKHxovcCz4B6mQWMpbKN_wkEEZFF5Ef-Q/exec" +
+"https://script.google.com/macros/s/AKfycbwm4Qf-c5UIoOrEykFJEfYIFdrEXZEcVfgsZLdnhOTXFLaK87YSw_8FR4mxILR7ZTRdzQ/exec" +
 "?email=" + encodeURIComponent(email) +
 "&pin=" + encodeURIComponent(pinHash);
 
@@ -969,6 +965,10 @@ function useAccount(acc){
     }
 
     selectedAccount = acc;
+    //============================
+    // Timeout session
+    //============================
+    startSessionTimeout();
 
     signerName = acc.nama;
     signerAgency = acc.instansi;
@@ -1008,6 +1008,111 @@ function useAccount(acc){
     );
 
 }
+
+//====================================
+// SESSION TIMEOUT & AUTO LOGOUT
+//====================================
+
+function startSessionTimeout(){
+
+    sessionLastActivity = Date.now();
+
+    if(sessionTimer){
+        clearInterval(sessionTimer);
+    }
+
+    sessionTimer = setInterval(function(){
+
+        if(!selectedAccount) return;
+
+        const inactiveTime =
+            Date.now() - sessionLastActivity;
+
+        if(inactiveTime >= SESSION_TIMEOUT){
+
+            logoutTTD(true);
+
+        }
+
+    }, 10000);
+
+}
+
+
+// Catat aktivitas pengguna
+function updateSessionActivity(){
+
+    if(selectedAccount){
+        sessionLastActivity = Date.now();
+    }
+
+}
+
+
+// Logout aplikasi
+function logoutTTD(auto = false){
+
+    if(sessionTimer){
+        clearInterval(sessionTimer);
+        sessionTimer = null;
+    }
+
+    // Bersihkan data sesi
+    loginEmail = "";
+    loginPinHash = "";
+
+    selectedAccount = null;
+    userAccounts = [];
+
+    signerName = "";
+    signerAgency = "";
+    signerJabatan = "";
+    NoPeg = "";
+
+    // Kembali ke halaman login
+    if(auto){
+        alert(
+            "Sesi Anda telah berakhir karena tidak ada aktivitas selama 5 menit.\n\nSilakan login kembali."
+        );
+    }
+
+    location.reload();
+
+}
+
+
+// Pantau aktivitas pengguna
+[
+    "click",
+    "mousemove",
+    "mousedown",
+    "keydown",
+    "scroll",
+    "touchstart",
+    "wheel"
+].forEach(function(eventName){
+
+    document.addEventListener(
+        eventName,
+        updateSessionActivity,
+        { passive: true }
+    );
+
+});
+
+
+// Periksa sesi ketika kembali ke tab aplikasi
+document.addEventListener("visibilitychange", function(){
+
+    if(document.visibilityState === "visible" && selectedAccount){
+
+        if(Date.now() - sessionLastActivity >= SESSION_TIMEOUT){
+            logoutTTD(true);
+        }
+
+    }
+
+});
 
 //============================
 // RENDER PDF
@@ -1073,6 +1178,27 @@ function addStamp(centerX, centerY){
 
 if(!signaturePNG){
     alert("Silakan buat PNG tanda tangan terlebih dahulu");
+    return;
+}
+
+// ====================================
+// KONFIRMASI PERSETUJUAN REGISTRASI
+// ====================================
+
+const approval = confirm(
+    "KONFIRMASI REGISTRASI DOKUMEN\n\n" +
+    "Antum akan mendaftarkan dokumen yang telah ditandatangani secara digital.\n\n" +
+    "Dengan memilih OK, Antum menyatakan bahwa:\n" +
+    "1. Identitas penandatangan sudah benar.\n" +
+    "2. Dokumen telah diperiksa dan isinya sudah sesuai.\n" +
+    "3. Antum menyetujui tanda tangan dan registrasi dokumen ini.\n" +
+    "4. Dokumen akan disimpan dalam database dan diberikan ID serta QR Code verifikasi.\n\n" +
+    "Apakah Antum yakin ingin melanjutkan?"
+
+    
+);
+
+if (!approval) {
     return;
 }
 
@@ -1476,7 +1602,42 @@ async function savePDF(){
         let qrPlacement = null;
         const qrSize = 60;  
 
+        //====================================
+        // K2 - CREATE DOCUMENT
+        //====================================
 
+        const created = await K2_POST({
+            action: "K2_CREATE_DOCUMENT",
+            email: loginEmail,
+            pinHash: loginPinHash,
+            nama: signerName,
+            instansi: signerAgency,
+            jabatan: signerJabatan,
+            nopeg: NoPeg,
+            fileName: originalFileName,
+            pageCount: totalPages
+        });
+
+        const documentId = created.documentId;
+        const qrUrl = created.qrUrl;
+
+       
+        // Tanggal resmi dari Apps Script
+        const signDate = new Date(created.tanggalTerbit).toLocaleString(
+            "id-ID",
+            {
+                timeZone: "Asia/Makassar",
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: false
+            }
+        ) + " WITA";
+
+      
         for (let p = 1; p <= totalPages; p++) {
 
             if (!signatures[p]) continue;
@@ -1494,14 +1655,7 @@ async function savePDF(){
 
             for (const sig of signatures[p]) {
 
-                const signDate = new Date().toLocaleString(
-                    "id-ID",
-                    {
-                        dateStyle: "medium",
-                        timeStyle: "long"
-                    }
-                );
-
+                
                 // ====================================
                 // GAMBAR TANDA TANGAN
                 // ====================================
@@ -1615,19 +1769,30 @@ async function savePDF(){
                     color: textColor
                 });
                 
-                page.drawText(`No. Pegawai : ${NoPeg}`, {
+                page.drawText(`Tanggal : ${signDate}`, {
                     x: infoX,
                     y: infoY - titleGap - (lineGap * 3),
                     size: 6,
                     color: textColor
                 });
-                
-                page.drawText(`Tanggal : ${signDate}`, {
+
+                // ID Dokumen baris pertama
+                page.drawText(`ID Dokumen : ${documentId.substring(0, 25)}`, {
                     x: infoX,
                     y: infoY - titleGap - (lineGap * 4),
-                    size: 6,
+                    size: 5,
                     color: textColor
                 });
+
+                // ID Dokumen baris kedua
+                page.drawText(documentId.substring(25), {
+                    x: infoX,
+                    y: infoY - titleGap - (lineGap * 5),
+                    size: 5,
+                    color: textColor
+                });
+                
+                
 
             }
         }
@@ -1658,30 +1823,7 @@ async function savePDF(){
         signerUserID
         );
 
-        //====================================
-        // K2 - CREATE DOCUMENT
-        //====================================
-
-        const created = await K2_POST({
-            action: "K2_CREATE_DOCUMENT",
-            email: loginEmail,
-            pinHash: loginPinHash,
-            nama: signerName,
-            instansi: signerAgency,
-            jabatan: signerJabatan,
-            nopeg: NoPeg,
-            fileName: originalFileName,
-            pageCount: totalPages
-        });
-
-        const documentId = created.documentId;
-        const qrUrl = created.qrUrl;
-
-        console.log("Document ID:", documentId);
-        console.log("QR URL:", qrUrl);
-
-
-
+       
             //====================================
             // K2 - EMBED QR CODE INTO PDF
             //====================================
@@ -1739,8 +1881,6 @@ async function savePDF(){
                 fileName: originalFileName,
                 pdfBase64: pdfBase64
             });
-
-            console.log("PDF terdaftar:", saved);
 
 
             //====================================
@@ -1834,12 +1974,7 @@ async function verifyHash() {
 
             return;
         }
-
-
-        console.log(
-            "Keywords:",
-            pdfLibDoc.getKeywords()
-        );
+   
 
 
         // Hitung ulang User ID
@@ -1877,11 +2012,6 @@ async function verifyHash() {
         console.error(err);
 
         alert("Gagal membaca data penandatangan");
-
-        console.log(
-            pdfLibDoc.getKeywords()
-        );
-
     }
 
 }
