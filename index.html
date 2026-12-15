@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=10">
+
+<title>TTD PDF V3.36</title>
+
+<script src="libs/pdf.min.js"></script>
+<script src="libs/pdf-lib.min.js"></script>
+
+
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="section" id="loginSection">
+<h2>Login Penandatangan</h2>
+
+<input
+type="email"
+id="emailInput"
+placeholder="Masukkan Email" class="inline-style-1">
+<br><br>
+
+<input
+type="password"
+id="pinInput"
+placeholder="Masukkan PIN" class="inline-style-2">
+
+<br><br>
+
+<button onclick="loginPIN()">Masuk</button>
+
+<br><br>
+
+<button onclick="showRegister()">Atur PIN</button>
+
+<div id="loginStatus"></div>
+
+<div id="accountSection" class="inline-style-3">
+
+<h3>Pilih Identitas Penandatangan</h3>
+
+<select id="accountSelect" class="inline-style-4">
+</select>
+
+<br><br>
+
+<button onclick="useSelectedAccount()">
+Gunakan Identitas Ini
+</button>
+
+</div>
+</div>
+
+<div class="section inline-style-5" id="registerSection">
+
+<h2>Atur PIN</h2>
+
+<input
+type="email"
+id="regEmail"
+placeholder="Masukkan Email" class="inline-style-6">
+
+<br><br>
+<button
+id="btnOTP"
+onclick="sendOTP()">
+
+Kirim OTP
+
+</button>
+
+<div
+id="otpInfo" class="inline-style-7">
+
+</div> 
+
+<input
+type="text"
+id="regOtp"
+placeholder="Kode OTP" class="inline-style-8">
+
+<br><br>
+
+<input
+type="password"
+id="regPin"
+placeholder="PIN Baru" class="inline-style-9">
+
+<br><br>
+
+<input
+type="password"
+id="regPin2"
+placeholder="Konfirmasi PIN" class="inline-style-10">
+
+<br><br>
+
+<button onclick="registerPIN()">
+Daftarkan PIN
+</button>
+
+<br><br>
+
+<button onclick="backLogin()">
+Kembali Login
+</button>
+
+<div id="registerStatus"></div>
+
+</div>
+  
+<div class="section">
+
+<h2>Area Tanda Tangan</h2>
+
+<select id="inkColor">
+  <option value="#000000">Hitam</option>
+  <option value="#0d47a1">Biru Tua1</option>
+  <option value="#0E0E6B" selected>Biru Tua2</option>
+  <option value="#D4AF37">Emas</option>
+  <option value="#C9A227">Emas2</option>
+  <option value="#B8860B">Emas3</option>
+  <option value="#FFFFFF">Putih</option>
+  <option value="#F5F5F5">Putih Abu</option>
+</select>
+
+<select id="penStyle">
+  <option value="ballpoint">Pulpen</option>
+  <option value="fountain" selected>Tinta</option>
+</select>
+
+<br><br>
+
+<canvas id="signatureCanvas"
+width="500"
+height="250"></canvas>
+
+<br>
+
+<button onclick="undoSignature()">Undo</button>
+<button onclick="clearSignature()">Clear</button>
+<button onclick="createStamp()">Buat PNG TTD</button>
+<button onclick="showReadme()"style="background:#1976d2;color:white;font-weight:bold;">📖 Baca Saya</button>
+<button onclick="resetApp()" class="inline-style-11">Reset Aplikasi</button>
+
+</div>
+
+<div class="section">
+
+<h2>PDF</h2>
+
+<input type="file" id="pdfUpload" accept="application/pdf">
+
+<br><br>
+
+<button onclick="undoStamp()">Undo Tempel</button>
+
+<button onclick="clearStamp()">Clear Tempelan</button>
+
+<button onclick="pasteSignature()">Tempel TTD</button>
+
+<button class="saveBtn" onclick="savePDF()">Simpan PDF</button>
+
+<br><br>
+
+<button onclick="prevPage()">Prev</button>
+
+<span id="pageInfo">
+Page 1
+</span>
+
+<button onclick="nextPage()">Next</button>
+
+<br><br>
+
+<div id="pdfWrapper">
+
+<canvas id="pdfCanvas"></canvas>
+<canvas id="overlayCanvas"></canvas>
+
+</div>
+
+</div>
+
+<div class="section" id="verifySection">
+
+  <h2>Verifikasi Penandatangan</h2>
+
+  <button onclick="verifyHash()">
+  Verifikasi Penandatangan
+  </button>
+
+  <br><br>
+
+    <div id="hashResult"style="word-break:break-all;font-weight:bold;">-
+
+    </div>
+
+</div>
+
+<div id="readmeModal" class="inline-style-12">
+
+<div class="inline-style-13">
+
+<h2>Panduan Penggunaan</h2>
+
+<ol>
+<li>Masukkan PIN Penandatangan lalu klik Masuk.</li>
+<li>Buat tanda tangan pada Area Tanda Tangan.</li>
+<li>Klik Buat PNG TTD.</li>
+<li>Upload file PDF.</li>
+<li>Double klik pada PDF untuk menempelkan tanda tangan.</li>
+<li>Geser atau ubah ukuran tanda tangan sesuai kebutuhan.</li>
+<li>Klik Simpan PDF.</li>
+</ol>
+
+<p>
+<b>Catatan:</b><br>
+• Undo Tempel menghapus tempelan terakhir.<br>
+• Clear Tempelan menghapus semua tempelan pada halaman aktif.<br>
+• Reset Aplikasi menghapus seluruh data sementara yang belum disimpan.
+</p>
+
+<div class="inline-style-14">
+<button onclick="closeReadme()">Tutup</button>
+</div>
+
+</div>
+</div>
+
+
+
+
+<div id="processingModal" class="processing-modal" style="display:none;">
+    <div class="processing-box">
+        <div class="processing-spinner"></div>
+        <div class="processing-title">Sedang Memproses</div>
+        <div class="processing-message">
+            Sedang proses pembuatan tanda tangan antum, mohon ditunggu.
+        </div>
+        <div class="processing-note">Mohon jangan menutup halaman ini.</div>
+    </div>
+</div>
+
+<script src="js/app.js"></script>
+
+</body>
+</html>
