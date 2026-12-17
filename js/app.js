@@ -1599,8 +1599,10 @@ async function savePDF(){
         signerUserID =
         await generateUserID();
 
+        const qrModel = document.getElementById("qrModel").value;
+
         let qrPlacement = null;
-        const qrSize = 60;  
+        const qrSize = 60;
 
         //====================================
         // K2 - CREATE DOCUMENT
@@ -1667,6 +1669,7 @@ async function savePDF(){
                     height: sig.height * ratioY
                 });
 
+                
                 // ====================================
                 // POSISI HORIZONTAL
                 // ====================================
@@ -1687,113 +1690,193 @@ async function savePDF(){
 
                 const sigCenterY = (sigTop + sigBottom) / 2;
 
-                const lineGap = 5;
-                const titleGap = 9;
-
-                const blockHeight = titleGap + (lineGap * 4);
-                const infoY = sigCenterY + (blockHeight / 2);
-
                 const textColor = hexToRgb(selectedInkColor);
 
                 // ====================================
-                // POSISI QR CODE
+                // MODEL B - DESAIN QR VERTIKAL
                 // ====================================
 
-                const qrX = lineX + 5;
-                const qrY = sigCenterY - (qrSize / 2);
-
-                // Simpan posisi QR untuk digambar setelah QR dibuat
-                qrPlacement = {
-                    pageIndex: p - 1,
-                    x: qrX,
-                    y: qrY
-                };
-
-                // ====================================
-                // POSISI INFORMASI PENANDATANGAN
-                // ====================================
-
-                const infoX = qrX + qrSize + 8;
-
-                // ====================================
-                // GARIS VERTIKAL
-                // ====================================
-
-                const blockTop = infoY + 6;
-
-                const blockBottom =
-                    infoY - (titleGap + (lineGap * 5) + 3);
-
-                page.drawLine({
-                    start: {
-                        x: lineX,
-                        y: blockTop
-                    },
-                    end: {
-                        x: lineX,
-                        y: blockBottom
-                    },
-                    thickness: 1,
-                    color: textColor
-                });
-
-                // ====================================
-                // INFORMASI PENANDATANGAN
-                // ====================================
-
-                page.drawText("Ditandatangani Secara Digital", {
-                    x: infoX,
-                    y: infoY,
-                    size: 8,
-                    color: textColor
-                });
-
-                page.drawText(`${signerName}`, {
-                    x: infoX,
-                    y: infoY - titleGap,
-                    size: 6,
-                    color: textColor
-                });
-
-                page.drawText(`${signerAgency}`, {
-                    x: infoX,
-                    y: infoY - titleGap - lineGap,
-                    size: 6,
-                    color: textColor
-                });
                 
-                page.drawText(`Jabatan : ${signerJabatan}`, {
-                    x: infoX,
-                    y: infoY - titleGap - (lineGap * 2),
-                    size: 6,
-                    color: textColor
-                });
-                
-                page.drawText(`Tanggal : ${signDate}`, {
-                    x: infoX,
-                    y: infoY - titleGap - (lineGap * 3),
-                    size: 6,
-                    color: textColor
-                });
+                if (qrModel === "B") {
+                                        
+                    const blockWidth = 60;
+                    const blockHeight = 72;
 
-                // ID Dokumen baris pertama
-                page.drawText(`ID Dokumen : ${documentId.substring(0, 25)}`, {
-                    x: infoX,
-                    y: infoY - titleGap - (lineGap * 4),
-                    size: 5,
-                    color: textColor
-                });
+                    const blockX = lineX + 2;
+                    const blockY = sigCenterY - (blockHeight / 2);
+                    const centerX = blockX + blockWidth / 2;
 
-                // ID Dokumen baris kedua
-                page.drawText(documentId.substring(25), {
-                    x: infoX,
-                    y: infoY - titleGap - (lineGap * 5),
-                    size: 5,
-                    color: textColor
-                });
-                
-                
+                    // Font
+                    const stampFont = await pdfToSave.embedFont(
+                        PDFLib.StandardFonts.Helvetica
+                    );
 
+                    // Fungsi teks rata tengah
+                    function drawCenteredText(text, y, fontSize) {
+
+                        const textWidth =
+                            stampFont.widthOfTextAtSize(text, fontSize);
+
+                        page.drawText(text, {
+                            x: centerX - (textWidth / 2),
+                            y: y,
+                            size: fontSize,
+                            font: stampFont,
+                            color: textColor
+                        });
+                    }
+
+                    // Garis vertikal pendek
+                    page.drawRectangle({
+                        x: blockX,
+                        y: sigCenterY - 22.5,
+                        width: 0.75,
+                        height: 45,
+                        color: PDFLib.rgb(0, 0, 0)
+                    });
+                                        
+                    // QR Code
+                    const smallQR = qrSize / 2;
+
+                    const qrX = centerX - (smallQR / 2);
+
+                    // Pusat QR sejajar dengan pusat garis vertikal
+                    const qrY = sigCenterY - (smallQR / 2) + 3;
+
+                    qrPlacement = {
+                        pageIndex: p - 1,
+                        x: qrX,
+                        y: qrY,
+                        width: smallQR,
+                        height: smallQR
+                    };
+
+                    // Judul di atas QR
+                    drawCenteredText(
+                        "Tanda Tangan Digital",
+                        qrY + smallQR + 4,
+                        5.5
+                    );
+
+                    // Tanggal di bawah QR
+                    drawCenteredText(
+                        signDate,
+                        qrY - 6,
+                        4.2
+                    );
+
+                    // ID Dokumen
+                    drawCenteredText(
+                        documentId.substring(0, 20),
+                        qrY - 10,
+                        4.2
+                    );
+
+                    drawCenteredText(
+                        documentId.substring(20),
+                        qrY - 14,
+                        4.2
+                    );
+
+                }
+
+
+                // ====================================
+                // MODEL A - DESAIN LAMA
+                // ====================================
+
+                else {
+
+                    const lineGap = 5;
+                    const titleGap = 9;
+
+                    const blockHeight = titleGap + (lineGap * 4);
+                    const infoY = sigCenterY + (blockHeight / 2);
+
+                    // Posisi QR
+                    const qrX = lineX + 5;
+                    const qrY = sigCenterY - (qrSize / 2);
+
+                    qrPlacement = {
+                        pageIndex: p - 1,
+                        x: qrX,
+                        y: qrY,
+                        width: qrSize,
+                        height: qrSize
+                    };
+
+                    const infoX = qrX + qrSize + 8;
+
+                    // Garis vertikal
+                    const blockTop = infoY + 6;
+
+                    const blockBottom =
+                        infoY - (titleGap + (lineGap * 5) + 3);
+
+                    page.drawLine({
+                        start: {
+                            x: lineX,
+                            y: blockTop
+                        },
+                        end: {
+                            x: lineX,
+                            y: blockBottom
+                        },
+                        thickness: 1,
+                        color: textColor
+                    });
+
+                    // Informasi penandatangan
+                    page.drawText("Ditandatangani Secara Digital", {
+                        x: infoX,
+                        y: infoY,
+                        size: 8,
+                        color: textColor
+                    });
+
+                    page.drawText(`${signerName}`, {
+                        x: infoX,
+                        y: infoY - titleGap,
+                        size: 6,
+                        color: textColor
+                    });
+
+                    page.drawText(`${signerAgency}`, {
+                        x: infoX,
+                        y: infoY - titleGap - lineGap,
+                        size: 6,
+                        color: textColor
+                    });
+
+                    page.drawText(`Jabatan : ${signerJabatan}`, {
+                        x: infoX,
+                        y: infoY - titleGap - (lineGap * 2),
+                        size: 6,
+                        color: textColor
+                    });
+
+                    page.drawText(`Tanggal : ${signDate}`, {
+                        x: infoX,
+                        y: infoY - titleGap - (lineGap * 3),
+                        size: 6,
+                        color: textColor
+                    });
+
+                    page.drawText(`ID Dokumen : ${documentId.substring(0, 25)}`, {
+                        x: infoX,
+                        y: infoY - titleGap - (lineGap * 4),
+                        size: 5,
+                        color: textColor
+                    });
+
+                    page.drawText(documentId.substring(25), {
+                        x: infoX,
+                        y: infoY - titleGap - (lineGap * 5),
+                        size: 5,
+                        color: textColor
+                    });
+
+                }
             }
         }
 
@@ -1849,9 +1932,9 @@ async function savePDF(){
             qrPage.drawImage(qrImage, {
                 x: qrPlacement.x,
                 y: qrPlacement.y,
-                width: qrSize,
-                height: qrSize
-            });
+                width: qrPlacement.width,
+                height: qrPlacement.height
+            }); 
 
             //====================================
             // SIMPAN PDF FINAL
