@@ -1907,6 +1907,7 @@ async function savePDF(){
         );
 
        
+       
             //====================================
             // K2 - EMBED QR CODE INTO PDF
             //====================================
@@ -2057,6 +2058,7 @@ async function verifyHash() {
 
             return;
         }
+   
    
 
 
